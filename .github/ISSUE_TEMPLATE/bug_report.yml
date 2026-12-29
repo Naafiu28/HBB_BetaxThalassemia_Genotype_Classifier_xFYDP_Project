@@ -1,0 +1,24 @@
+name: Bug Report
+description: Report a bug in the HBB pipeline, feature extraction, model training, or FASTA predictor
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the error, wrong output, or data leakage issue.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command / Steps to reproduce
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: OS, Python version, scikit-learn version
