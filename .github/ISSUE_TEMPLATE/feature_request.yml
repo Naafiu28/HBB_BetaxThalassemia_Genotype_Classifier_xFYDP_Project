@@ -1,0 +1,17 @@
+name: Feature / Experiment Request
+description: Propose a new feature representation, model, evaluation metric, or doc improvement
+title: "[Enhancement]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed experiment or feature
+      placeholder: e.g., Add k=5 / k=6 sweep, XGBoost comparison, or indel alignment support
+    validations:
+      required: true
+  - type: textarea
+    id: leakage
+    attributes:
+      label: Leakage & methodology check
+      placeholder: Confirm how train/val/test isolation will be preserved.

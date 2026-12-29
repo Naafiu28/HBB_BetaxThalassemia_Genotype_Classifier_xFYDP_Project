@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install ML & test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-ml.txt
+
+      - name: Inspect balanced HBB dataset & split integrity
+        run: python src/07_inspect_dataset.py
+
+      - name: Retrain comparison models and verify FASTA prediction
+        run: |
+          python src/08_compare_models.py --features kmer --k 4
+          python src/08_compare_models.py --features allele_pair --k 4
+          python src/09_predict_fasta.py sample.fasta --model models/best_allele_pair_k4.joblib
+
+      - name: Run automated pytest suite
+        run: pytest tests -v

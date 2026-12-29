@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this pipeline, dataset, or documentation in coursework or research, please cite it as below."
+title: "HBB Beta-Thalassemia Genotype Proxy Classification Pipeline (FYDP)"
+version: 1.0.0
+date-released: 2026-12-29
+license: MIT
+repository-code: "https://github.com/Naafiu28/FYDP-Project"
+authors:
+  - name: "Nafees Shahriar"
+    alias: Naafiu28
+    affiliation: "United International University"
+keywords:
+  - bioinformatics
+  - beta-thalassemia
+  - hbb
+  - grch38
+  - clinvar
+  - 1000-genomes
+  - machine-learning
+  - k-mer
+  - scikit-learn
+  - fydp
