@@ -15,7 +15,7 @@
 [![Test Macro-F1 0.690](assets/badges/macro-f1.svg)](results/comparison_allele_pair_k4_test.json)
 [![Tests 10 passed](assets/badges/tests.svg)](tests/test_pipeline.py)
 
-**[Pipeline](#-pipeline-architecture)** • **[Results](#-benchmark-results)** • **[Quick Start](#-quick-start)** • **[FASTA Predictor](#-predict-on-a-fasta-file)** • **[Docs (EN / BN)](#-documentation)** • **[Release v1.0.0](https://github.com/Naafiu28/FYDP-Project/releases/tag/v1.0.0)** • **[Contributing](CONTRIBUTING.md)** • **[Cite](CITATION.cff)**
+**[Live Demo (GitHub Pages) ↗](https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/)** • **[Pipeline](#-pipeline-architecture)** • **[Results](#-benchmark-results)** • **[Quick Start](#-quick-start)** • **[FASTA Predictor](#-predict-on-a-fasta-file)** • **[Docs (EN / BN)](#-documentation)** • **[Release v1.0.0](https://github.com/Naafiu28/FYDP-Project/releases/tag/v1.0.0)** • **[Contributing](CONTRIBUTING.md)** • **[Cite](CITATION.cff)**
 
 </div>
 
