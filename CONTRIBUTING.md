@@ -1,26 +1,16 @@
-# Contributing to HBB Beta-Thalassemia FYDP
+# Helping out
 
-Contributions that improve bioinformatics validation, feature representations, model benchmarking, documentation (English or Bangla), or automated tests are welcome!
+The most useful thing you can report is a sequence it reads wrongly: a change it misses, writes in the wrong place, or looks up and fails to match. Open an [issue](https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/issues/new/choose) with the sequence or the two positions involved.
 
-## Development Workflow
+To change the code:
 
-1. Fork this repository and create a feature branch:
-   ```bash
-   git checkout -b feat/your-change
-   ```
-2. Install dependencies:
-   ```bash
-   pip install -r requirements-ml.txt
-   ```
-3. Run the verification suite before opening a PR:
-   ```bash
-   python src/07_inspect_dataset.py
-   pytest tests -v
-   ```
+1. Fork the repository and make a branch.
+2. `pip install pytest ruff`, then `pytest` and `ruff check .` should both pass.
+3. If you change how a change is read or written, change the same thing in `web/js/variants.js` or `web/js/call.js`. `node --test tests/same.test.mjs` compares the two on 300 rows of the cohort.
+4. To see the page: `python -m http.server`, then open http://localhost:8000/web/.
 
-## Research Integrity Rules
+Three rules about the numbers:
 
-- **Never mix samples or pathogenic variants across train / validation / test splits.**
-- **Always report validation-selected metrics cleanly** — never tune hyperparameters directly on the test set.
-- **Label mutation-dosage flags (`features_combined_k4.csv`) as ablation only**, because they overlap with the proxy label construction rule.
-- **Clearly state that labels are genotype proxies**, not clinical patient diagnoses.
+- Every number in the readme and on the page comes from `results/report.json`, and `tests/test_hbb.py` measures it again. If a change moves a number, re-run `python -m hbb compare` and commit the new report.
+- Never mix samples or pathogenic variants across the train, validation and test splits. `python -m pipeline.07_inspect_dataset` checks that.
+- The labels are genotype proxies built from real variants, not clinical diagnoses. Say so wherever a result is reported.

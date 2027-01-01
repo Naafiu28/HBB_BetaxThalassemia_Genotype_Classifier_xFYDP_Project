@@ -1,0 +1,25 @@
+[project]
+name = "hbb-reader"
+version = "2.0.0"
+description = "Reads the two copies of a person's HBB gene and says what they carry"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.optional-dependencies]
+pipeline = ["pysam>=0.22", "pandas>=2.2", "numpy>=2", "scikit-learn>=1.5"]
+test = ["pytest>=8", "ruff>=0.9"]
+
+[tool.ruff]
+line-length = 190
+exclude = ["pipeline"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "RUF012"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
