@@ -51,7 +51,7 @@ Gzip compression। ClinVar-এর original bulk table এবং VCF compressed 
 
 ## Python — `.py`
 
-Executable source code। VS Code-এ খুলে পড়া ও terminal-এ `python filename.py` দিয়ে চালানো যায়। `src/` folder-এ পুরো preprocessing এবং ML code আছে।
+Executable source code। VS Code-এ খুলে পড়া ও terminal-এ `python filename.py` দিয়ে চালানো যায়। পড়ার কোড `hbb/` folder-এ, আর cohort বানানোর স্ক্রিপ্টগুলো `pipeline/` folder-এ।
 
 ## Batch — `.bat`
 
@@ -61,10 +61,8 @@ Windows Command Prompt-এ কয়েকটি command ধারাবাহি�
 
 Model evaluation metrics structured text হিসেবে save হয়। Training চালানোর পর `results/*_metrics.json` পাওয়া যাবে।
 
-## JOBLIB — `.joblib`
+## JSON — `.json`
 
-Trained scikit-learn model binary file। Training চালানোর পর `models/` folder-এ পাওয়া যাবে। এটি dataset নয়।
+সংখ্যা আর লেখা একসঙ্গে রাখার সাধারণ ফরম্যাট, যেকোনো ভাষা থেকে পড়া যায়। এই প্রজেক্টে `results/report.json`-এ তুলনার সব সংখ্যা থাকে, আর `web/data/clinvar.json`-এ পেজের জন্য ClinVar-এর রায়গুলো থাকে।
 
-## PNG — `.png`
-
-Confusion matrix image। Training script test prediction থেকে এটি বানায়।
+আগের ভার্সনে `.joblib` ফাইলে train করা model রাখা হতো। ওগুলো বাদ দেওয়া হয়েছে: খুললেই কোড চলে যাওয়ার ঝুঁকি থাকে, আর scikit-learn-এর ঠিক একটা ভার্সন ছাড়া খুলত না। এখন পড়ার জন্য কোনো model লাগেই না।

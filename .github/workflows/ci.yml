@@ -1,37 +1,80 @@
-name: CI
+name: Tests
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  verify-pipeline:
-    runs-on: ubuntu-latest
-
+  reader:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: '3.11' }
+          - { os: ubuntu-latest, python: '3.14' }
+          - { os: windows-latest, python: '3.13' }
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
+      - run: pip install --quiet pytest ruff
+      - run: ruff check .
+      - run: pytest
 
-      - name: Install ML & test dependencies
+  page:
+    name: The page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: The page reads a sequence the way Python does
+        run: node --test --test-reporter=spec tests/same.test.mjs
+      - run: pip install --quiet playwright && python -m playwright install --with-deps chromium > /dev/null
+      - name: In a real browser
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-ml.txt
+          sh tools/site.sh
+          python -m http.server 8000 -d site > /dev/null 2>&1 &
+          sleep 1
+          python tests/browser.py http://localhost:8000
 
-      - name: Inspect balanced HBB dataset & split integrity
-        run: python src/07_inspect_dataset.py
-
-      - name: Retrain comparison models and verify FASTA prediction
+  comparison:
+    name: The comparison can be run again
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install --quiet pandas numpy scikit-learn pytest
+      - run: python -m hbb compare --out /tmp/again.json
+      - name: The numbers in results/report.json are the ones it produces
         run: |
-          python src/08_compare_models.py --features kmer --k 4
-          python src/08_compare_models.py --features allele_pair --k 4
-          python src/09_predict_fasta.py sample.fasta --model models/best_allele_pair_k4.joblib
-
-      - name: Run automated pytest suite
-        run: pytest tests -v
+          python - <<'PY'
+          import json
+          again = json.load(open("/tmp/again.json"))
+          kept = json.load(open("results/report.json"))
+          assert again["lookup"] == kept["lookup"], "the lookup changed"
+          for name, row in kept["models"].items():
+              mine = again["models"][name]["test"]["macro_f1"]
+              assert abs(mine - row["test"]["macro_f1"]) < 0.02, f"{name}: {mine} vs {row['test']['macro_f1']}"
+          print("the report still holds")
+          PY

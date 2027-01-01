@@ -1,166 +1,98 @@
-<div align="center">
+# Reading the HBB gene
 
-![HBB Beta-Thalassemia Genotype Classifier](assets/images/hero-banner.png)
+Everyone has two copies of *HBB*, the gene for one half of haemoglobin. Beta-thalassemia depends on how many of them carry a change that breaks it: one and you are a carrier, usually healthy; two and you have the disease.
 
-# HBB Beta-Thalassemia Genotype Classifier
+This reads both copies, writes every change the way a VCF writes it, and looks each one up in ClinVar.
 
-**Leak-Free 3-Class Genomic ML Pipeline (`Normal` / `Carrier` / `Affected`) on GRCh38 `HBB`**
+**[Open the live page](https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/)** — paste a sequence and see what is in it. Nothing you paste leaves your device.
 
-[![CI](https://github.com/Naafiu28/FYDP-Project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Naafiu28/FYDP-Project/actions/workflows/ci.yml)
-[![Release](assets/badges/release.svg)](https://github.com/Naafiu28/FYDP-Project/releases/latest)
-[![License: MIT](assets/badges/license.svg)](LICENSE)
-[![Python 3.11+](assets/badges/python.svg)](https://www.python.org/)
-[![Assembly GRCh38](assets/badges/assembly.svg)](DATA_MANIFEST.md)
-[![Dataset 900 rows](assets/badges/dataset.svg)](data/processed/hbb_three_class_genotypes.csv)
-[![Test Macro-F1 0.690](assets/badges/macro-f1.svg)](results/comparison_allele_pair_k4_test.json)
-[![Tests 10 passed](assets/badges/tests.svg)](tests/test_pipeline.py)
-
-**[Live Demo (GitHub Pages) ↗](https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/)** • **[Pipeline](#-pipeline-architecture)** • **[Results](#-benchmark-results)** • **[Quick Start](#-quick-start)** • **[FASTA Predictor](#-predict-on-a-fasta-file)** • **[Docs (EN / BN)](#-documentation)** • **[Release v1.0.0](https://github.com/Naafiu28/FYDP-Project/releases/tag/v1.0.0)** • **[Contributing](CONTRIBUTING.md)** • **[Cite](CITATION.cff)**
-
-</div>
-
----
-
-A reproducible bioinformatics and machine-learning pipeline developed as a Final Year Design Project (**FYDP**) at **United International University (UIU)**. It constructs a balanced, **leak-free** 900-row dataset on the human beta-globin (**`HBB`**) locus (`GRCh38.p14`, `NC_000011.10:5225464-5227071`, 1,608 bp) from **NCBI RefSeq**, **ClinVar**, and **1000 Genomes**, compares six supervised classifiers across two sequence-only feature representations (`k-mer` and order-invariant `allele-pair`), and ships with a tested **FASTA CLI predictor** and bilingual documentation (**English & Bangla**).
-
-> [!IMPORTANT]
-> **Academic & Research Scope Only:** Output labels (`Normal`, `Carrier`, `Affected`) are **variant-informed simulated genotype proxies**, not confirmed clinical diagnoses. Do not use this repository or its models for medical screening or clinical decision-making.
-
----
-
-## Pipeline Architecture
-
-![End-to-End Bioinformatics and ML Pipeline](assets/images/pipeline-architecture.png)
-
-### Key Dataset Facts (Verified by `src/07_inspect_dataset.py`)
-
-| Property | Value |
-| :--- | :--- |
-| **Reference Locus** | `GRCh38.p14` • `NC_000011.10:5225464-5227071` (1,608 bp, plus strand) |
-| **1000 Genomes Background** | 2,548 samples (71 variant sites) → 2,494 no-known-P/LP background samples |
-| **ClinVar HBB Variants** | 1,745 examined → **279** unique beta-thalassemia P/LP (**271** REF-compatible), **836** benign |
-| **Constructed Cohort** | **900 balanced rows** (300 `Normal` `0/0`, 300 `Carrier` `0/1`, 300 `Affected` `1/1` or `1/2`) |
-| **Partition (Seed 42)** | **630 Train** / **135 Validation** / **135 Held-out Test** |
-| **Leakage Audit** | **0** base samples across splits • **0** pathogenic variants across splits • **0** non-ACGT symbols |
-
----
-
-## Benchmark Results
-
-![Model Comparison and Confusion Matrices](assets/images/model-benchmark.png)
-
-### Sequence-Only 6-Model Selection (Validation → Held-Out Test)
-
-Every model pipeline keeps preprocessing (`StandardScaler`) inside the estimator, chooses the winning architecture on the **validation split only**, refits on Train + Validation (765 rows), and evaluates **once** on the held-out Test split (135 rows):
-
-| Representation | Features | Validation Winner | Val Macro-F1 | Val Accuracy | Test Macro-F1 | Test Accuracy |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **Allele-Pair Min/Max (`k=4`)** | **512** | **Extra Trees** | **0.8253** | **0.8296** | **0.6899** | **0.7037** |
-| k-mer Average (`k=4`) | 256 | Random Forest | 0.7453 | 0.7556 | 0.6066 | 0.6296 |
-
-> **Why `allele_pair` beats `kmer`:** Retaining `min(f₁, f₂)` and `max(f₁, f₂)` for every 4-mer preserves allele asymmetry between heterozygous (`Carrier`, `0/1`) and homozygous/compound-heterozygous (`Affected`, `1/1` or `1/2`) genotypes without depending on haplotype order.
-
----
-
-## Quick Start
-
-The repository already includes the processed 900-row dataset, feature matrices, metrics, and trained models (compatible with Python 3.14 / scikit-learn 1.10.0) so you can run experiments immediately **without** downloading bulk VCF/ClinVar files.
+![Two copies of the gene, all 1,608 letters of each, with one change marked in red and the verdict beside it: Carrier](docs/page.webp)
 
 ```bash
-git clone https://github.com/Naafiu28/FYDP-Project.git
-cd FYDP-Project
-pip install -r requirements-ml.txt
+git clone https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project hbb
+cd hbb
+python -m hbb sample.fasta
 ```
 
-### Run the Verification & Demo Pipeline
+```
+Normal: No change known to cause beta-thalassemia.
+  allele1: nothing known to cause beta-thalassemia
+  allele2: nothing known to cause beta-thalassemia
+```
+
+Python 3.11 or newer, and nothing to install. `--all` also lists the harmless changes and the ones ClinVar has no verdict on; `--json` prints the lot.
+
+## This is not a guess
+
+Version 1 counted how often each four-letter word appeared in the two copies, handed the counts to six classifiers, and reported a macro-F1 of 0.69 on the held-out rows. But a word count cannot see *where* a change is, and that is the whole question.
+
+Macro-F1 on the same 135 held-out rows:
+
+| | Macro-F1 |
+| --- | ---: |
+| **Reading the changes and looking them up** | **1.00** |
+| SVM | 0.72 |
+| Logistic regression | 0.69 |
+| Extra trees | 0.69 |
+| Random forest | 0.68 |
+| Nearest neighbours | 0.25 |
+
+Across all 900 rows the lookup gets 893 right. The seven it misses are all a long insertion or deletion sitting within a few letters of another change, where the two cannot be told apart from the sequence alone.
+
+Run it again yourself: `pip install -r requirements.txt && python -m hbb compare`, which rewrites [`results/report.json`](results/report.json). Every number above and on the page comes from that file, and a test measures them again.
+
+## The bug
+
+A change has to be written the same way by both sides or the lookup finds nothing. An added letter in a row of the same letter can be written in several places, and everyone who writes a VCF agrees to slide it as far left as it will go:
+
+```
+reference   ATG TTTTTT ATT
+sequence    ATG TTTTTTT ATT
+```
+
+The extra T can be called position 5,225,481 or 5,225,487. ClinVar has the first; a plain difference between the two sequences gives the last. Before this was fixed the reader got **370** of the 900 rows right. With every change slid left and written the agreed way it gets **893**.
+
+[`hbb/variants.py`](hbb/variants.py) does that, and a test puts each of the 1,106 ClinVar variants into the reference one at a time and checks that reading the sequence back gives exactly that variant.
+
+## What is where
+
+| | |
+| --- | --- |
+| [`hbb/`](hbb) | The reader: the difference, the way changes are written, the ClinVar lookup, the genotype, the command line |
+| [`web/`](web) | The page. `js/variants.js` and `js/call.js` do the same as the Python files of that name |
+| [`pipeline/`](pipeline) | Builds the cohort again from NCBI RefSeq, ClinVar and 1000 Genomes |
+| [`data/`](data) | The reference, the ClinVar tables, the 900-row cohort and its feature files |
+| [`tests/`](tests) | Tests for the reader, for the page, and one that compares the two |
+| [`docs/`](docs) | How it was built, in English and Bangla |
+
+## Rebuilding the cohort
+
+The 900 rows are already in `data/processed`. To build them again from the sources:
 
 ```bash
-python src/07_inspect_dataset.py
-python src/08_compare_models.py --features allele_pair --k 4
-python src/09_predict_fasta.py sample.fasta --model models/best_allele_pair_k4.joblib
-pytest tests -v
+pip install -r requirements.txt
+python -m pipeline.01_download_reference
+python -m pipeline.02_download_and_filter_clinvar
+python -m pipeline.03_subset_1000g
+python -m pipeline.04_build_balanced_dataset
+python -m pipeline.05_extract_features
+python -m pipeline.07_inspect_dataset
 ```
 
-On Windows, you can also run [`run_quick_demo.bat`](run_quick_demo.bat) (uses included data) or [`run_full_pipeline.bat`](run_full_pipeline.bat) (re-downloads NCBI RefSeq, ClinVar, and 1000 Genomes from scratch; requires `requirements.txt` including `pysam` and `biopython`).
+Each row is two real 1000 Genomes background sequences with real ClinVar variants placed into them, 300 of each class, split 630 / 135 / 135 with no sample and no variant in more than one split.
 
----
+## What this is not
 
-## Predict on a FASTA File
+It is not a diagnosis. It reports what ClinVar says about the changes in the text it is given. Beta-thalassemia is diagnosed by a doctor with a blood count, haemoglobin electrophoresis and, where needed, a sequencing report read by a clinical geneticist. The cohort is built, not collected: no patient was sequenced for this project.
 
-`src/09_predict_fasta.py` accepts any two-allele HBB FASTA file (like [`sample.fasta`](sample.fasta)), supports **both** `allele_pair` and `kmer` model bundles, validates DNA alphabet/length, supports `--allow-indels`, and outputs class probabilities:
+It only knows what ClinVar knows — 271 changes in this gene that cause beta-thalassemia and 835 it calls harmless, of the entries that match this reference. A change with no entry is reported as having no verdict, which is not the same as harmless.
 
-```bash
-# Default (best allele-pair Extra Trees model)
-python src/09_predict_fasta.py sample.fasta
+## Team
 
-# Explicit k-mer baseline model
-python src/09_predict_fasta.py sample.fasta --model models/best_kmer_k4.joblib
+Final Year Design Project, United International University.
 
-# Sequences containing insertions/deletions (length != 1,608 bp)
-python src/09_predict_fasta.py your_sample.fasta --allow-indels
-```
+## Credits
 
----
+Reference: GRCh38.p14, `NC_000011.10:5,225,464-5,227,071`, from NCBI RefSeq. Verdicts: [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/). Background sequences: [1000 Genomes](https://www.internationalgenome.org/). Typefaces: [Archivo](https://github.com/Omnibus-Type/Archivo) and [Red Hat Mono](https://github.com/RedHatOfficial/RedHatFont), both under the SIL Open Font License. [MIT licence](LICENSE).
 
-## Repository Structure
-
-```text
-FYDP-Project/
-├── src/
-│   ├── config.py                         # GRCh38 coordinates, URLs & shared FASTA helpers
-│   ├── 01_download_reference.py          # Fetch 1,608 bp GRCh38 HBB reference FASTA
-│   ├── 02_download_and_filter_clinvar.py # Filter ClinVar P/LP & benign HBB variants
-│   ├── 03_subset_1000g.py                # Slice chr11 HBB region from 1000 Genomes VCF
-│   ├── 04_build_balanced_dataset.py      # Build leak-free 300/300/300 genotype cohort
-│   ├── 05_extract_features.py            # Extract 4-mer, allele-pair & dosage-flag CSVs
-│   ├── 06_train_baseline.py              # Fixed RF & RBF-SVM baseline (matplotlib fallback)
-│   ├── 07_inspect_dataset.py             # Sanity checks & zero-leakage split audit
-│   ├── 08_compare_models.py              # 6-model validation selector & test evaluator
-│   └── 09_predict_fasta.py               # Two-allele FASTA CLI predictor (kmer & allele_pair)
-├── tests/
-│   └── test_pipeline.py                  # Automated pytest suite (10 passing checks)
-├── data/
-│   ├── raw/                              # GRCh38 HBB reference FASTA & 1000G VCF slice
-│   ├── interim/                          # Filtered ClinVar P/LP & benign variant CSVs
-│   └── processed/                        # 900-row dataset, 4-mer, allele-pair & flags CSVs
-├── models/                               # Trained joblib bundles (re-serialized cleanly)
-├── results/                              # Validation CSVs, test metrics JSON & matrices
-├── assets/
-│   ├── badges/                           # Local SVG status badges
-│   └── images/                           # Hero banner, pipeline diagram & benchmark chart
-├── docs/                                 # Methodology (EN) + Bangla guides & viva Q&A
-├── .github/                              # CI workflow, issue templates & PR checklist
-├── DATA_MANIFEST.md                      # Exact provenance, counts & date log
-├── README_BN.md / START_HERE_BN.md       # Bangla quick-start & full guide
-├── requirements.txt / requirements-ml.txt
-├── run_quick_demo.bat / run_full_pipeline.bat
-├── sample.fasta                          # Two-allele HBB test input
-├── CITATION.cff / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md / LICENSE
-```
-
----
-
-## Documentation
-
-| Language | Document | Contents |
-| :--- | :--- | :--- |
-| English | [`docs/METHODOLOGY_EN.md`](docs/METHODOLOGY_EN.md) | Report-ready methodology draft |
-| English | [`DATA_MANIFEST.md`](DATA_MANIFEST.md) | Exact coordinates, source counts & provenance |
-| বাংলা | [`START_HERE_BN.md`](START_HERE_BN.md) | Quick orientation for new teammates |
-| বাংলা | [`README_BN.md`](README_BN.md) | Full Bangla setup & usage guide |
-| বাংলা | [`docs/WORKFLOW_EXPLANATION_BN.md`](docs/WORKFLOW_EXPLANATION_BN.md) | Step-by-step pipeline explanation |
-| বাংলা | [`docs/CODE_WALKTHROUGH_BN.md`](docs/CODE_WALKTHROUGH_BN.md) | Script-by-script code walkthrough |
-| বাংলা | [`docs/COLUMN_DICTIONARY_BN.md`](docs/COLUMN_DICTIONARY_BN.md) | Dataset & feature column definitions |
-| বাংলা | [`docs/FILE_FORMAT_GUIDE_BN.md`](docs/FILE_FORMAT_GUIDE_BN.md) | FASTA, VCF, CSV & joblib guide |
-| বাংলা | [`docs/EXAMPLE_RESULTS_BN.md`](docs/EXAMPLE_RESULTS_BN.md) | Example outputs & interpretation |
-| বাংলা | [`docs/RUN_AND_EXTEND_MODELS_BN.md`](docs/RUN_AND_EXTEND_MODELS_BN.md) | Extending with new models & `k` values |
-| বাংলা | [`docs/ONE_MINUTE_PRESENTATION_BN.md`](docs/ONE_MINUTE_PRESENTATION_BN.md) | 1-minute presentation script |
-| বাংলা | [`docs/VIVA_QA_BN.md`](docs/VIVA_QA_BN.md) | Viva / defense Q&A prep |
-
----
-
-## Contributing & License
-
-- Contributions and experiments are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- Report bugs or leakage issues using [Issue templates](.github/ISSUE_TEMPLATE/) or [SECURITY.md](SECURITY.md).
-- Released under the [MIT License](LICENSE).
+বাংলায় পড়তে [README_BN.md](README_BN.md) দেখুন।

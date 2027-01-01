@@ -1,19 +1,13 @@
-# Ma'am-কে এক মিনিটে বলার script
+# এক মিনিটে বলার স্ক্রিপ্ট
 
-“আমাদের কাজের target হলো HBB DNA sequence থেকে Normal, Carrier এবং Affected-genotype proxy classify করা। আমরা প্রথমে GRCh38 chromosome 11 থেকে 1,608 base-pair HBB genomic reference নিয়েছি। Population background genotype নিয়েছি phased 1000 Genomes VCF থেকে এবং beta-thalassemia-associated Pathogenic/Likely pathogenic variant নিয়েছি ClinVar থেকে। সব source একই GRCh38 coordinate-এ filter করেছি।
+প্রত্যেক মানুষের HBB জিনের দুটো কপি থাকে। বিটা-থ্যালাসেমিয়া নির্ভর করে কয়টা কপিতে জিন নষ্ট করা পরিবর্তন আছে তার উপর — এক কপিতে থাকলে carrier, দুই কপিতেই থাকলে রোগী।
 
-Confirmed open patient-level three-class cohort না পাওয়ায় আমরা data limitation লুকাইনি। No-known-pathogenic 1000 Genomes genotype-কে Normal proxy ধরেছি; এক allele-এ ClinVar pathogenic variant computationally বসিয়ে Carrier এবং দুই allele-এ বসিয়ে Affected-genotype proxy বানিয়েছি। মোট 300 করে 900 labelled row হয়েছে।
+আমাদের প্রজেক্ট দুই কপিই পড়ে। GRCh38 reference-এর সঙ্গে পার্থক্য বের করে, প্রতিটা পরিবর্তন VCF-এর নিয়মে লেখে, আর ClinVar-এ খুঁজে দেখে সেটা নিয়ে কী বলা আছে।
 
-এরপর প্রত্যেক sample-এর দুই allele থেকে normalized 4-mer frequency বের করেছি। চারটি nucleotide-এর 4-mer combination 4 to the power 4, অর্থাৎ 256 feature। `class_label` target দিয়ে Random Forest ও RBF-SVM supervised baseline train করেছি। Split করার সময় একই base sample ও pathogenic variant train-test-এ overlap না করতে ব্যবস্থা করেছি। Result accuracy-এর পাশাপাশি macro-F1, class-wise precision/recall এবং confusion matrix দিয়ে evaluate করি। এই dataset method development-এর জন্য; clinical diagnosis claim করি না।”
+আগের ভার্সনে এটা machine learning দিয়ে আন্দাজ করা হতো — চার-অক্ষরের শব্দ গুনে ছয়টা model-কে দেওয়া হতো, macro-F1 আসত ০.৬৯। কিন্তু শব্দ গুনে বোঝা যায় না পরিবর্তনটা কোথায়, অথচ প্রশ্নটাই তো সেটা। একই ১৩৫টা held-out row-এ পড়ে-দেখার পদ্ধতিতে ১৩৫টাই ঠিক হয়, কোনো training ছাড়াই।
 
-## যদি ma'am জিজ্ঞেস করেন ‘তুমি code কোথায় লিখেছ?’
+একটা বাগ এতদিন এটা আটকে রেখেছিল। একই অক্ষরের সারিতে একটা অক্ষর বাড়লে সেটা কয়েক জায়গায় লেখা যায়, আর ClinVar লেখে সবচেয়ে বাঁয়েরটা। আমরা লিখতাম ডানেরটা, তাই কিছুই মিলত না — ৯০০-র মধ্যে ৩৭০। নিয়ম ঠিক করার পর ৮৯৩।
 
-বলবে: “`src/` folder-এ numbered Python scripts আছে। `05_extract_features.py` sliding window দিয়ে k-mer বানায় এবং `06_train_baseline.py` model training/evaluation করে। `START_HERE_BN.md`-এ exact run command আছে।”
+আর পুরোটা চলে ব্রাউজারেই, সার্ভার ছাড়া, তাই কারো সিকোয়েন্স কোথাও যায় না।
 
-## যদি live demo চায়
-
-```bat
-python src\07_inspect_dataset.py
-python src\05_extract_features.py --k 4
-python src\06_train_baseline.py --features kmer --k 4
-```
+সতর্কতা: এটা diagnosis নয়। ClinVar যা জানে শুধু তা-ই জানায়, আর cohort-টা বানানো — কোনো রোগীর সিকোয়েন্স এতে নেই।
