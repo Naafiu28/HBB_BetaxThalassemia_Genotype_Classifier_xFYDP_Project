@@ -1,36 +1,57 @@
-# Included example result কীভাবে ব্যাখ্যা করবে
+# আউটপুট কেমন আসে
 
-Included 900-row dataset-এর predefined test set (135 rows) ব্যবহার করে 4-mer-only baseline আবার চালিয়ে পাওয়া result:
+## কমান্ড লাইন
 
-| Model | Test accuracy | Test macro-F1 |
-|---|---:|---:|
-| Random Forest | 0.6000 | 0.5707 |
-| RBF-SVM | 0.7926 | 0.7826 |
+```bash
+python -m hbb sample.fasta
+```
 
-RBF-SVM-এর class recall:
+```
+Normal: No change known to cause beta-thalassemia.
+  allele1: nothing known to cause beta-thalassemia
+  allele2: nothing known to cause beta-thalassemia
+This is not a diagnosis. It reports what ClinVar says about the changes in the text you gave it.
+```
 
-| Class | Recall |
-|---|---:|
-| Normal | 0.9556 |
-| Carrier | 0.4889 |
-| Affected | 0.9333 |
+এক কপিতে pathogenic variant থাকলে:
 
-এখানে Carrier recall সবচেয়ে কম। কারণ দুই allele-এর k-mer vector average করলে একটি mutated allele-এর signal normal allele-এর signal-এর সঙ্গে মিশে যায়; Carrier ও অন্য class-এর boundary কঠিন হতে পারে। এটি result লুকানোর বিষয় নয়—future improvement-এর research direction। উদাহরণ:
+```
+Carrier: One copy carries a change known to cause beta-thalassemia; the other looks healthy.
+  copy 1: c.93-22_95del  5226796:CAGCCTAAGGGTGGGAAAATAGACCA>C  ClinVar 15442 ★★
+  copy 2: nothing known to cause beta-thalassemia
+```
 
-- allele 1 ও allele 2-এর feature average না করে concatenate করা
-- multiple k values compare করা
-- sequence model বা biologically focused variant feature পরীক্ষা করা
-- real phenotype-validated external cohort দিয়ে validation
+তারা (★) হলো ClinVar-এর নিজের confidence — শূন্য থেকে চার।
 
-`results/` folder-এ exact JSON metrics এবং confusion-matrix PNG আছে। `models/` folder-এ trained JOBLIB model আছে। এই score simulated genotype proxy dataset-এর জন্য; clinical accuracy হিসেবে দাবি করা যাবে না।
+## সব পরিবর্তন দেখতে
 
-## নতুন validation-based comparison (2026-09-18)
+```bash
+python -m hbb sample.fasta --all
+```
 
-`src/08_compare_models.py` দিয়ে included 900-row data-তে ছয় candidate তুলনা করা হয়েছে। Validation macro-F1 দিয়ে প্রতিটি representation-এর জয়ী model নির্বাচন করে train+validation-এ refit করা হয়। Python 3.14, scikit-learn 1.9.1 ব্যবহার হয়েছে।
+ক্ষতিকর নয় এমন পরিবর্তন আর ClinVar-এ রায় নেই এমন পরিবর্তনও দেখাবে:
 
-| Feature | Validation winner | Validation macro-F1 | Final test macro-F1 | Test accuracy | Test Carrier recall |
-|---|---|---:|---:|---:|---:|
-| Mean 4-mer | Random Forest | 0.7453 | 0.6066 | 0.6296 | 0.5333 |
-| Allele-pair 4-mer | Extra Trees | 0.8253 | 0.6899 | 0.7037 | 0.6667 |
+```
+  allele1: nothing known to cause beta-thalassemia
+    harmless: c.316-185C>T  5225911:G>A
+    harmless: c.315+74T>G  5226503:A>C
+    harmless: c.9T>C (p.His3=)  5227013:A>G
+```
 
-দুটি representation-ই exploration হিসেবে test-এ দেখা হয়েছে; তাই এই table দেখে আরেকটি winner নির্বাচন করে সেটিকে untouched final test result বলা যাবে না। আগের fixed RBF-SVM baseline-এর test macro-F1 0.7826, যা এই দুটি নতুন selected model-এর test score-এর চেয়ে বেশি। Validation থেকে test-এ score কমেছে; variant/background distribution বদলালে performance স্থিতিশীল নাও থাকতে পারে। `results/comparison_*_validation.csv` ও `results/comparison_*_test.json`-এ exact সংখ্যা আছে। Clinical accuracy দাবি করা যাবে না।
+বেশিরভাগ মানুষের জিনেই এমন কয়েকটা ক্ষতিকর নয় এমন পরিবর্তন থাকে।
+
+## JSON
+
+```bash
+python -m hbb sample.fasta --json
+```
+
+অন্য প্রোগ্রামে ব্যবহার করার জন্য। প্রতিটা allele-এর `changes`, `known` আর `no_verdict` আলাদা করে থাকে।
+
+## তুলনা
+
+```bash
+python -m hbb compare
+```
+
+পড়ার পদ্ধতি আর পাঁচটা ML model একই cohort-এ চালিয়ে [`results/report.json`](../results/report.json) লেখে। ১৩৫টা held-out row-এ macro-F1: পড়ার পদ্ধতি ১.০০, SVM ০.৭২, logistic regression ০.৬৯, extra trees ০.৬৯, random forest ০.৬৮, nearest neighbours ০.২৫।

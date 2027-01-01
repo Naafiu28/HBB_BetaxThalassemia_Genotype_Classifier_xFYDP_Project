@@ -1,54 +1,46 @@
 # এখান থেকে শুরু করো
 
-এই ZIP-এ শুধু তৈরি dataset নেই—raw source, processed data, প্রতিটি processing script, file-format explanation, code walkthrough এবং viva উত্তরও আছে। **সব command ও নতুন model train করার বিস্তারিত guide:** `docs/RUN_AND_EXTEND_MODELS_BN.md`।
+## পাঁচ মিনিটে
 
-## প্রথমে পাঁচটি জিনিস বুঝবে
-
-1. **Reference DNA** হলো GRCh38-এর chromosome 11-এ HBB gene-এর 1,608 bp অঞ্চল। এটি একটি baseline sequence, কোনো patient নয়।
-2. **1000 Genomes VCF** থেকে মানুষের population background genotype নেওয়া হয়েছে।
-3. **ClinVar CSV** থেকে beta-thalassemia-associated Pathogenic/Likely pathogenic variant নেওয়া হয়েছে। ClinVar row হলো variant, patient নয়।
-4. Population background-এর এক allele-এ pathogenic variant বসিয়ে `Carrier` এবং দুই allele-এ বসিয়ে `Affected` genotype proxy তৈরি করা হয়েছে। তাই এগুলো **simulated**, confirmed clinical patient নয়।
-5. দুই allele sequence থেকে normalized 4-mer frequency বানিয়ে ML model train করা হয়েছে। `class_label` হলো supervised-learning target।
-
-## VS Code-এ সবচেয়ে সহজ demo
-
-ZIP extract করে folder-টি VS Code-এ open করো। তারপর `Terminal > New Terminal` থেকে Windows Command Prompt-এ চালাও:
-
-```bat
-py -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-run_quick_demo.bat
+```bash
+python -m hbb sample.fasta
 ```
 
-এই demo existing 900-row data inspect করবে, 4-mer feature আবার বানাবে, k-mer-only baseline model train করবে এবং অতিরিক্ত model-গুলো validation-এ তুলনা করবে। বড় ClinVar file আবার download করবে না।
+আর কিছু ইনস্টল করতে হবে না। Python 3.11 বা তার পরের ভার্সন থাকলেই চলবে।
 
-কোনো `.bat` file চালাতে সমস্যা হলে একই command আলাদাভাবে চালাও:
+পেজটা দেখতে:
 
-```bat
-python src\07_inspect_dataset.py
-python src\05_extract_features.py --k 4
-python src\06_train_baseline.py --features kmer --k 4
-python src\08_compare_models.py --features kmer --k 4 --validation-only
+```bash
+python -m http.server
 ```
 
-## কোন file কোন কাজে
+তারপর ব্রাউজারে http://localhost:8000/web/ খোলো।
 
-| আগে পড়বে | উদ্দেশ্য |
-|---|---|
-| `docs/WORKFLOW_EXPLANATION_BN.md` | শুরু থেকে শেষ পর্যন্ত পুরো গবেষণা flow |
-| `docs/FILE_FORMAT_GUIDE_BN.md` | FASTA, VCF, CSV, GZ, TBI, PY, JSON, PNG কী |
-| `docs/CODE_WALKTHROUGH_BN.md` | প্রতিটি Python script কী করে |
-| `docs/RUN_AND_EXTEND_MODELS_BN.md` | preprocessing command, validation দিয়ে নতুন model নির্বাচন, output ও পরের experiment |
-| `docs/COLUMN_DICTIONARY_BN.md` | dataset-এর প্রতিটি গুরুত্বপূর্ণ column-এর অর্থ |
-| `docs/EXAMPLE_RESULTS_BN.md` | included baseline result কীভাবে ব্যাখ্যা করবে |
-| `docs/ONE_MINUTE_PRESENTATION_BN.md` | ma'am-কে এক মিনিটে বলার script |
-| `docs/VIVA_QA_BN.md` | সম্ভাব্য viva প্রশ্ন ও সৎ উত্তর |
-| `docs/METHODOLOGY_EN.md` | report-এর জন্য English methodology draft |
+## যে পাঁচটা জিনিস আগে বুঝবে
 
-## একটি বাক্যে project
+1. **Reference DNA** হলো GRCh38-এ chromosome 11-এর HBB অঞ্চল, ১,৬০৮ bp। এটা একটা baseline সিকোয়েন্স, কোনো রোগীর নয়।
+2. **ClinVar** variant-এর ক্যাটালগ — কোন পরিবর্তন রোগ ঘটায় আর কোনটা ঘটায় না, তার রায়। ClinVar-এর এক একটা row একটা variant, রোগী নয়।
+3. **1000 Genomes** থেকে মানুষের population background genotype নেওয়া হয়েছে।
+4. এই background-এর এক allele-এ pathogenic variant বসিয়ে `Carrier`, দুই allele-এ বসিয়ে `Affected` বানানো হয়েছে। তাই cohort-টা **বানানো**, আসল রোগীর নয়।
+5. উত্তরটা অনুমান নয়: দুই কপির পার্থক্য বের করে, নিয়মমতো লিখে, ClinVar-এ খুঁজে দেখা হয়। ১৩৫টা held-out row-এর ১৩৫টাই ঠিক হয়।
 
-> We constructed a reproducible, variant-informed simulated HBB genotype dataset from GRCh38, 1000 Genomes and ClinVar, extracted normalized 4-mer features from two alleles, and trained supervised ML baselines to distinguish Normal, Carrier and Affected-genotype proxy classes.
+## কোন ফাইল কীসের জন্য
 
-`simulated`, `proxy` এবং `not clinically validated`—এই কথাগুলো কখনো লুকাবে না।
+| পড়ার ক্রম | ফাইল | কী আছে |
+| --- | --- | --- |
+| ১ | [README_BN.md](README_BN.md) | পুরো প্রজেক্ট, সংখ্যা সহ |
+| ২ | [docs/WORKFLOW_EXPLANATION_BN.md](docs/WORKFLOW_EXPLANATION_BN.md) | ধাপে ধাপে কী হয় |
+| ৩ | [docs/CODE_WALKTHROUGH_BN.md](docs/CODE_WALKTHROUGH_BN.md) | কোন ফাইল কী করে |
+| ৪ | [docs/FILE_FORMAT_GUIDE_BN.md](docs/FILE_FORMAT_GUIDE_BN.md) | FASTA, VCF, CSV কেমন দেখতে |
+| ৫ | [docs/COLUMN_DICTIONARY_BN.md](docs/COLUMN_DICTIONARY_BN.md) | dataset-এর কলামগুলোর মানে |
+| ৬ | [docs/EXAMPLE_RESULTS_BN.md](docs/EXAMPLE_RESULTS_BN.md) | আউটপুট কেমন আসে |
+| ৭ | [docs/VIVA_QA_BN.md](docs/VIVA_QA_BN.md) | ভাইভার প্রশ্ন-উত্তর |
+| ৮ | [docs/ONE_MINUTE_PRESENTATION_BN.md](docs/ONE_MINUTE_PRESENTATION_BN.md) | এক মিনিটে বলার স্ক্রিপ্ট |
+| ৯ | [docs/METHOD.md](docs/METHOD.md) | ইংরেজিতে পুরো পদ্ধতি |
+
+## টেস্ট চালানো
+
+```bash
+pip install pytest
+pytest
+```

@@ -1,219 +1,98 @@
-# HBB FYDP Data Starter
+# HBB জিন পড়া
 
-এই project-এর লক্ষ্য হলো একই genome build ব্যবহার করে HBB genomic reference, ClinVar mutation catalogue এবং 1000 Genomes population genotype থেকে একটি reproducible তিন-class research dataset তৈরি করা।
+প্রত্যেক মানুষের *HBB* জিনের দুটো কপি থাকে। এই জিন থেকেই হিমোগ্লোবিনের বিটা-গ্লোবিন অংশ তৈরি হয়। বিটা-থ্যালাসেমিয়া নির্ভর করে এই দুই কপির কয়টায় জিন নষ্ট করে দেয় এমন পরিবর্তন আছে তার উপর:
 
-**প্রথমবার হলে আগে `START_HERE_BN.md` পড়ো।** সেখানে quick demo এবং কোন explanation file কোন order-এ পড়বে দেওয়া আছে। `src/` folder-এ ব্যবহৃত সম্পূর্ণ code আছে; `docs/` folder-এ code walkthrough, file formats, viva Q&A এবং report methodology আছে।
+| নষ্ট কপি | | |
+| --- | --- | --- |
+| ০টি | Normal | |
+| ১টি | Carrier | সাধারণত সুস্থ, কিন্তু সন্তানে যেতে পারে |
+| ২টি | Affected | বিটা-থ্যালাসেমিয়া |
 
-**নতুন model train করতে:** `docs/RUN_AND_EXTEND_MODELS_BN.md` পড়ো। `src/08_compare_models.py` validation split-এ কয়েকটি model তুলনা করে, জয়ী model-কে train+validation-এ refit করে এবং শেষে held-out test মাপে। `src/05_extract_features.py` এখন allele-pair feature-ও লেখে।
+এই প্রোগ্রাম দুই কপিই পড়ে, প্রতিটা পরিবর্তন VCF যেভাবে লেখে সেভাবে লেখে, আর ClinVar-এ খুঁজে দেখে।
 
-## প্রথমে যে সিদ্ধান্তটি বুঝতে হবে
+**[লাইভ পেজ](https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/)** — সিকোয়েন্স পেস্ট করলেই ভেতরে কী আছে দেখা যায়। যা পেস্ট করবেন তা আপনার ডিভাইসেই থাকে, কোথাও যায় না।
 
-Online-এ বড়, open, ready-made `Normal / Carrier / Affected` HBB FASTA dataset সাধারণত পাওয়া যায় না। ClinVar patient sequence dataset নয়; এটি variant এবং clinical interpretation-এর catalogue। 1000 Genomes population genotype দেয়, কিন্তু confirmed beta-thalassemia phenotype দেয় না। তাই এই starter project carrier এবং affected genotype **simulate** করে। এটি clinical patient cohort নয় এবং report-এ অবশ্যই `variant-informed simulated genotype dataset` বলতে হবে।
+## চালাবেন যেভাবে
 
-Real clinical classification দাবি করতে হলে hospital/controlled repository থেকে genotype-এর সঙ্গে confirmed phenotype নিতে হবে, ethical approval ও data-use permission মানতে হবে।
+```bash
+git clone https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project hbb
+cd hbb
+python -m hbb sample.fasta
+```
 
-এই package-এ 2026-09-03 তারিখে তৈরি 900-row example dataset ও feature files দেওয়া আছে। Exact source count এবং provenance `DATA_MANIFEST.md`-এ আছে। Research-এর final run-এর আগে scripts আবার চালিয়ে current source version সংগ্রহ করবে।
+Python 3.11 বা তার পরের ভার্সন লাগবে, আর কিছু ইনস্টল করতে হবে না। `--all` দিলে ক্ষতিকর নয় এমন পরিবর্তন আর ClinVar-এ যেগুলোর কোনো রায় নেই সেগুলোও দেখাবে। `--json` দিলে পুরোটা JSON-এ আসবে।
 
-## ব্যবহৃত official/primary sources
+## এটা অনুমান নয়
 
-1. NCBI HBB Gene: https://www.ncbi.nlm.nih.gov/datasets/gene/3043/
-2. GRCh38 HBB reference region: `NC_000011.10:5225464-5227071`, plus genomic strand used internally so that VCF REF/ALT matches.
-3. NCBI ClinVar data access: https://www.ncbi.nlm.nih.gov/clinvar/docs/maintenance_use/
-4. ClinVar `variant_summary.txt.gz`: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz
-5. 1000 Genomes/IGSR data: https://www.internationalgenome.org/data/
-6. Remote GRCh38 chromosome 11 VCF mirror: https://hgdownload.soe.ucsc.edu/gbdb/hg38/1000Genomes/
-7. IthaGenes HBB page for cross-checking, not automatic labels: https://www.ithanet.eu/db/ithagenes?geneID=10
+আগের ভার্সনে দুই কপিতে প্রতিটা চার-অক্ষরের শব্দ কতবার আছে তা গোনা হতো, সেই সংখ্যাগুলো ছয়টা classifier-কে দেওয়া হতো, আর held-out rows-এ macro-F1 ০.৬৯ পাওয়া যেত।
 
-`NM_000518.5` is the HBB transcript reference used in HGVS names such as `c.92+5G>C`. It is useful for reporting mutation names, but this project uses the genomic HBB region as model input.
+সমস্যা হলো, শব্দ গুনে বোঝা যায় না পরিবর্তনটা **কোথায়** — অথচ পুরো প্রশ্নটাই সেটা।
 
-## Software
+একই ১৩৫টি held-out row-এ macro-F1:
 
-Use VS Code, Python 3.11 or 3.12, and the VS Code Python extension. No GPU is required for the included Random Forest and SVM baselines.
+| | Macro-F1 |
+| --- | ---: |
+| **পরিবর্তন পড়ে ClinVar-এ খুঁজে দেখা** | **১.০০** |
+| SVM | ০.৭২ |
+| Logistic regression | ০.৬৯ |
+| Extra trees | ০.৬৯ |
+| Random forest | ০.৬৮ |
+| Nearest neighbours | ০.২৫ |
 
-## Folder খোলা ও environment তৈরি
+৯০০ row-এর মধ্যে ৮৯৩টা ঠিক হয়। যে ৭টা ভুল হয় সেগুলোর প্রতিটায় একটা বড় insertion বা deletion আরেকটা পরিবর্তনের কয়েক অক্ষরের মধ্যে বসে আছে — শুধু সিকোয়েন্স দেখে ওদের আলাদা করা যায় না।
 
-1. Zip extract করে `HBB_FYDP_Starter` folder VS Code-এ open করো।
-2. VS Code থেকে `Terminal > New Terminal` খোলো।
-3. Windows Command Prompt terminal হলে চালাও:
+নিজে মেপে দেখতে: `pip install -r requirements.txt` তারপর `python -m hbb compare`। এতে [`results/report.json`](results/report.json) আবার লেখা হয়। উপরের আর পেজের সব সংখ্যা ওই ফাইল থেকেই আসে, আর একটা টেস্ট সেগুলো আবার মেপে দেখে।
 
-```bat
-py -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install --upgrade pip
+## যে বাগটার জন্য কাজটা কঠিন মনে হচ্ছিল
+
+দুই দিকে একই নিয়মে না লিখলে খোঁজাখুঁজিতে কিছুই মেলে না। একই অক্ষরের সারির মধ্যে একটা অক্ষর বাড়লে সেটা কয়েক জায়গায় লেখা যায়, আর VCF লেখার নিয়ম হলো যতটা বাঁয়ে সরানো যায় ততটা সরিয়ে লেখা:
+
+```
+reference   ATG TTTTTT ATT
+sequence    ATG TTTTTTT ATT
+```
+
+বাড়তি T-টাকে 5,225,481 বলা যায়, আবার 5,225,487-ও বলা যায়। ClinVar-এ আছে প্রথমটা; দুই সিকোয়েন্সের সরাসরি পার্থক্য নিলে আসে শেষেরটা। এটা ঠিক করার আগে ৯০০ row-এর মধ্যে **৩৭০**টা ঠিক হতো। সব পরিবর্তন বাঁয়ে সরিয়ে নিয়মমতো লেখার পর হয় **৮৯৩**টা।
+
+কাজটা করে [`hbb/variants.py`](hbb/variants.py)। একটা টেস্ট ClinVar-এর ১,১০৬টা variant একটা একটা করে reference-এ বসায়, তারপর সিকোয়েন্সটা আবার পড়ে দেখে ঠিক ওই variant-ই বেরোয় কি না।
+
+## কোথায় কী আছে
+
+| | |
+| --- | --- |
+| [`hbb/`](hbb) | পড়ার কোড: পার্থক্য বের করা, পরিবর্তন লেখার নিয়ম, ClinVar খোঁজা, genotype বলা, কমান্ড লাইন |
+| [`web/`](web) | পেজ। `js/variants.js` আর `js/call.js` একই নামের Python ফাইলের মতোই কাজ করে |
+| [`pipeline/`](pipeline) | NCBI RefSeq, ClinVar আর 1000 Genomes থেকে cohort আবার বানায় |
+| [`data/`](data) | Reference, ClinVar টেবিল, ৯০০ row-এর cohort আর feature ফাইল |
+| [`tests/`](tests) | পড়ার কোডের টেস্ট, পেজের টেস্ট, আর দুটোকে মিলিয়ে দেখার একটা টেস্ট |
+| [`docs/`](docs) | কীভাবে বানানো হলো, ইংরেজি আর বাংলায় |
+
+## Cohort আবার বানানো
+
+৯০০টা row আগে থেকেই `data/processed`-এ আছে। সোর্স থেকে আবার বানাতে:
+
+```bash
 pip install -r requirements.txt
+python -m pipeline.01_download_reference
+python -m pipeline.02_download_and_filter_clinvar
+python -m pipeline.03_subset_1000g
+python -m pipeline.04_build_balanced_dataset
+python -m pipeline.05_extract_features
+python -m pipeline.07_inspect_dataset
 ```
 
-PowerShell activation block হলে VS Code terminal profile থেকে Command Prompt select করলেই execution-policy পরিবর্তন করতে হবে না।
+প্রতিটা row হলো 1000 Genomes-এর দুটো আসল background সিকোয়েন্স, তাতে ClinVar-এর আসল variant বসানো। প্রতি class-এ ৩০০টা, ভাগ ৬৩০ / ১৩৫ / ১৩৫ — কোনো sample আর কোনো variant একের বেশি ভাগে পড়েনি।
 
-## Step 1: Reference download
+## এটা যা নয়
 
-```bat
-python src\01_download_reference.py
-```
+এটা diagnosis নয়। যে লেখাটা দেওয়া হয় তার পরিবর্তনগুলো নিয়ে ClinVar কী বলে, শুধু সেটাই জানায়। বিটা-থ্যালাসেমিয়া ধরেন ডাক্তার — রক্তের CBC, হিমোগ্লোবিন ইলেকট্রোফোরেসিস, আর দরকার হলে clinical geneticist-এর পড়া sequencing রিপোর্ট দিয়ে। Cohort-টা বানানো, সংগ্রহ করা নয়: এই প্রজেক্টের জন্য কোনো রোগীর সিকোয়েন্স করা হয়নি।
 
-Expected output:
+ClinVar যা জানে এটা শুধু তা-ই জানে — এই reference-এর সঙ্গে মেলে এমন এন্ট্রির মধ্যে ২৭১টা পরিবর্তন বিটা-থ্যালাসেমিয়া ঘটায় আর ৮৩৫টাকে ClinVar ক্ষতিকর নয় বলে। যে পরিবর্তনের কোনো এন্ট্রি নেই, তার রায় নেই বলা হয় — সেটা ক্ষতিকর নয় বলা নয়।
 
-```text
-data/raw/hbb_reference_grch38_plus.fasta
-Length: 1608 bp
-```
+## টিম
 
-এটি একটি baseline reference, হাজার sample-এর dataset নয়।
+Final Year Design Project, United International University.
 
-## Step 2: ClinVar download ও filter
+## কৃতজ্ঞতা
 
-```bat
-python src\02_download_and_filter_clinvar.py
-```
-
-এটি official ClinVar bulk file download করবে এবং শুধু নিচের row রাখবে:
-
-- Assembly: GRCh38
-- Gene: HBB
-- HBB coordinate: 5225464-5227071
-- Phenotype-এ `thalassemia`
-- Clinical significance exact `Pathogenic`, `Likely pathogenic`, অথবা `Pathogenic/Likely pathogenic`
-- VCF-compatible REF/ALT allele
-
-Output:
-
-```text
-data/interim/hbb_beta_thal_pathogenic_clinvar.csv
-data/interim/hbb_benign_clinvar.csv
-```
-
-Script শেষে exact row count print করবে। এটি **unique variant count**, patient count নয়। ClinVar নিয়মিত update হয়, তাই report-এ collection date ও printed count লিখবে।
-
-## Step 3: 1000 Genomes থেকে শুধু HBB region নেওয়া
-
-```bat
-python src\03_subset_1000g.py
-```
-
-Script 627 MB chromosome file পুরোটা download না করে indexed VCF থেকে শুধু HBB interval fetch করার চেষ্টা করবে। Output:
-
-```text
-data/raw/hbb_1000g_grch38.vcf.gz
-data/raw/hbb_1000g_grch38.vcf.gz.tbi
-```
-
-এটি VCF header-এর exact sample count এবং HBB interval-এর variant-site count print করবে।
-
-Remote access কাজ না করলে Ensembl Data Slicer ব্যবহার করো:
-
-1. https://www.ensembl.org/Homo_sapiens/Tools/DataSlicer খোলো।
-2. VCF URL হিসেবে README-এর remote chromosome 11 VCF link দাও।
-3. Region হিসেবে প্রথমে `11:5225464-5227071` দাও। কাজ না করলে `chr11:5225464-5227071` চেষ্টা করো।
-4. Output file `hbb_1000g_grch38.vcf.gz` নামে `data/raw/` folder-এ রাখো।
-
-## Step 4: Balanced three-class genotype dataset তৈরি
-
-প্রথম run ছোট রাখো:
-
-```bat
-python src\04_build_balanced_dataset.py --n-per-class 100
-```
-
-সব ঠিক থাকলে final experimental run:
-
-```bat
-python src\04_build_balanced_dataset.py --n-per-class 300
-```
-
-Script যা করে:
-
-1. 1000 Genomes sample-এর দুই phased HBB haplotype reconstruct করে।
-2. যেসব population sample-এ known ClinVar P/LP HBB variant আছে, সেগুলো normal background থেকে বাদ দেয়।
-3. একই population background দিয়ে একটি no-P/LP row, একটি monoallelic P/LP row এবং একটি biallelic P/LP row তৈরি করে।
-4. Label দেয় `Normal`, `Carrier`, `Affected`।
-5. `synthetic_genotype` এবং `label_basis` column রেখে দেয় যাতে provenance লুকানো না হয়।
-6. Pathogenic variants আলাদা train, validation ও test pool-এ ভাগ করে; test mutation training-এ না দেখার ব্যবস্থা করে।
-
-Output:
-
-```text
-data/processed/hbb_three_class_genotypes.csv
-```
-
-একটি row-তে দুইটি allele sequence থাকবে। কারণ single haploid FASTA দিয়ে Carrier বনাম Affected নির্ধারণ করা যায় না।
-
-## Step 5: k-mer ও mutation flag
-
-Primary experiment-এর জন্য 4-mer:
-
-```bat
-python src\05_extract_features.py --k 4
-```
-
-Output:
-
-```text
-data/processed/features_kmer_k4.csv
-data/processed/mutation_flags.csv
-data/processed/features_combined_k4.csv
-```
-
-- `features_kmer_k4.csv`: দুই allele-এর normalized 4-mer frequency-এর average। এটি primary ML input।
-- `mutation_flags.csv`: কোন known mutation কয়টি allele-এ আছে, dosage 0/1/2। এটি explanation এবং ablation study-এর জন্য।
-- `features_combined_k4.csv`: k-mer + mutation flags। এটি secondary comparison।
-
-Known ClinVar pathogenic flag দিয়ে label তৈরি করা হয়েছে। তাই একই flag সরাসরি input দিলে label leakage হতে পারে। এজন্য primary result k-mer-only file থেকে report করবে এবং mutation-only/combined result আলাদা ablation হিসেবে দেখাবে।
-
-## Step 6: Baseline ML training
-
-```bat
-python src\06_train_baseline.py --features kmer --k 4
-```
-
-Secondary ablation:
-
-```bat
-python src\06_train_baseline.py --features combined --k 4
-```
-
-Random Forest এবং RBF-SVM train হবে। Output `models/` এবং `results/` folder-এ থাকবে। Accuracy-এর সঙ্গে macro-F1, class-wise precision/recall এবং confusion matrix report করবে।
-
-ZIP-এ included example run-এর trained model ও result-ও দেওয়া আছে। Exact score এবং interpretation `docs/EXAMPLE_RESULTS_BN.md`-এ আছে। নিজের environment-এ run করলে package/library version-এর কারণে সামান্য numerical difference হতে পারে।
-
-## Included data inspect করা
-
-```bat
-python src\07_inspect_dataset.py
-```
-
-এটি কোনো file পরিবর্তন না করে class/split count, genotype mapping, sequence length এবং feature dimensions print করবে। পুরো ছোট demo এক command-এ চালাতে:
-
-```bat
-run_quick_demo.bat
-```
-
-## Dataset size কীভাবে বুঝবে
-
-প্রতিটি script শেষে count print করে। CSV manually দেখতে VS Code-এ Rainbow CSV extension ব্যবহার করতে পারো। Python দিয়ে count:
-
-```bat
-python -c "import pandas as pd; d=pd.read_csv('data/processed/hbb_three_class_genotypes.csv'); print(d['class_label'].value_counts()); print('Total:',len(d))"
-```
-
-`--n-per-class 300` হলে expected final size:
-
-```text
-Normal      300
-Carrier     300
-Affected    300
-Total       900
-```
-
-এগুলো 900 independent clinical patients নয়। Normal backgrounds 1000 Genomes-derived; Carrier/Affected rows variant-informed simulated genotypes। Report-এ unique ClinVar variant count, unique population background count এবং generated genotype count আলাদা করে লিখবে।
-
-## Report-এ ব্যবহারযোগ্য dataset statement
-
-> The study used the GRCh38 HBB genomic interval (NC_000011.10:5225464-5227071) as the reference. Population haplotypes were obtained from phased 1000 Genomes genotypes, while beta-thalassemia-associated pathogenic and likely pathogenic variants were curated from ClinVar. Monoallelic and biallelic variant-informed genotypes were computationally constructed for method development. Therefore, the resulting dataset is a simulated genotype dataset and is not a clinically validated patient cohort.
-
-## Scientific limitations
-
-- `Normal` এখানে no-known-P/LP-HBB genotype proxy; সম্পূর্ণ medically healthy প্রমাণ নয়।
-- `Affected` এখানে biallelic P/LP genotype proxy; disease severity শুধু HBB sequence দিয়ে সবসময় নির্ভুলভাবে বলা যায় না।
-- Large deletions/CNV, complex structural variants এবং modifier genes এই starter pipeline-এর scope-এর বাইরে।
-- এটি clinical diagnosis বা patient treatment-এর জন্য ব্যবহার করা যাবে না।
-- Supervisor real patient dataset চাইলে এই simulated workflow final evidence হিসেবে যথেষ্ট নয়; ethics-approved genotype + phenotype cohort লাগবে।
+Reference: GRCh38.p14, `NC_000011.10:5,225,464-5,227,071`, NCBI RefSeq থেকে। রায়: [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/)। Background সিকোয়েন্স: [1000 Genomes](https://www.internationalgenome.org/)। টাইপফেস: Archivo আর Red Hat Mono, দুটোই SIL Open Font License-এ। [MIT licence](LICENSE)।

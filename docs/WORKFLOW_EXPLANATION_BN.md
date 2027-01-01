@@ -1,105 +1,31 @@
-# পুরো workflow সহজ ভাষায়
+# ধাপে ধাপে কী হয়
 
-## Research question
+## প্রশ্নটা কী
 
-HBB genomic sequence-এর pattern দেখে একটি ML model কি `Normal`, `Carrier` এবং `Affected-genotype proxy` আলাদা করতে পারে?
+বিটা-থ্যালাসেমিয়া recessive রোগ। HBB জিনের দুই কপির কয়টায় জিন নষ্ট করা পরিবর্তন আছে, সেটাই ঠিক করে দেয় মানুষটা সুস্থ, carrier, নাকি রোগী। তাই কাজটা গোনার, আন্দাজ করার নয়।
 
-## Data flow
+## একটা সিকোয়েন্স পড়া
 
-| ধাপ | Input | কাজ | Output |
-|---|---|---|---|
-| 1 | NCBI GRCh38 | HBB genomic interval download | FASTA reference |
-| 2 | NCBI ClinVar | HBB + GRCh38 + thalassemia + P/LP filter | Pathogenic variant CSV |
-| 3 | 1000 Genomes | শুধু HBB interval subset | Population VCF |
-| 4 | FASTA + VCF + ClinVar | দুই allele reconstruct ও genotype proxy বানানো | 900-row labelled CSV |
-| 5 | দুই allele sequence | normalized 4-mer এবং mutation dosage | Feature CSV files |
-| 6 | Feature CSV + label | Random Forest ও RBF-SVM training/testing | Metrics, model, confusion matrix |
+**১. পার্থক্য বের করা** ([`hbb/diff.py`](../hbb/diff.py))। Myers-এর অ্যালগরিদম পার্থক্যের সংখ্যা ধরে এগোয়, তাই পার্থক্য কম হলে দ্রুত চলে — একই জিনের দুই ভার্সনে পার্থক্য কমই থাকে। একই জায়গায় অক্ষর হারানো আর অক্ষর যোগ হওয়াকে একটা পরিবর্তন ধরা হয়, দুটো আলাদা নয়।
 
-## ধাপ 1 — reference কেন দরকার
+**২. নিয়মমতো লেখা** ([`hbb/variants.py`](../hbb/variants.py))। দুই পাশের একই অক্ষরগুলো বাদ যায়, যা থাকে তা জিনোম যতটা দেয় ততটা বাঁয়ে সরে, আর VCF-এর নিয়ম অনুযায়ী যোগ-বিয়োগের আগে একটা অক্ষর রাখা হয়। দুটো পরিবর্তন একটার উপর আরেকটা পড়ে গেলে দুই সিকোয়েন্স থেকে জায়গাটা আবার পড়া হয়, তারপর যতটা নিরাপদে ভাগ করা যায় ততটা ভাগ করা হয়।
 
-`NC_000011.10:5225464-5227071` হলো GRCh38 assembly-এর chromosome 11-এ HBB genomic region। দৈর্ঘ্য 1,608 bp। Variant apply করার সময় position, REF এবং ALT ঠিক আছে কি না—এটি reference দিয়ে যাচাই হয়।
+**৩. ClinVar-এ খোঁজা** ([`hbb/clinvar.py`](../hbb/clinvar.py))। ClinVar-এর কিছু এন্ট্রি পাশাপাশি দুই-তিনটা অক্ষর একসঙ্গে ধরে, তাই কাছাকাছি বসা পরিবর্তনগুলো একসঙ্গেও খুঁজে দেখা হয়।
 
-`NM_000518.5` HBB-এর curated mRNA/transcript accession। HGVS নাম যেমন `c.92+5G>C` বোঝাতে transcript দরকার, কিন্তু এই model-এর sequence input genomic DNA। তাই mRNA dataset দিয়ে model বানানো হয়নি।
+**৪. নষ্ট কপি গোনা** ([`hbb/call.py`](../hbb/call.py))। ০ হলে Normal, ১ হলে Carrier, ২ হলে Affected।
 
-## ধাপ 2 — disease তথ্য কোথা থেকে
+## Cohort কীভাবে বানানো হলো
 
-ClinVar-এর official `variant_summary.txt.gz` থেকে শুধু:
+[`pipeline/04_build_balanced_dataset.py`](../pipeline/04_build_balanced_dataset.py) 1000 Genomes থেকে এমন sample নেয় যাদের HBB-তে পরিচিত কোনো pathogenic variant নেই, তাদের দুটো haplotype-ই আবার বানায়, আর প্রতিটা sample থেকে তিনটা row লেখে:
 
-- Assembly = GRCh38
-- Gene = HBB
-- Chromosome = 11
-- HBB region-এর মধ্যে position
-- phenotype text-এ thalassemia
-- significance = Pathogenic / Likely pathogenic / Pathogenic-Likely pathogenic
-- VCF-compatible DNA allele
+- sample যেমন আছে তেমন — `Normal`
+- এক কপিতে ClinVar-এর একটা বিটা-থ্যালাসেমিয়া variant বসিয়ে — `Carrier`
+- দুই কপিতেই একটা করে বসিয়ে — `Affected`
 
-রাখা হয়েছে। 279 unique P/LP variant পাওয়া গিয়েছিল; exact reference-এর সঙ্গে 271 compatible ছিল। এগুলো রোগীর সংখ্যা নয়।
+Sample আর variant আগেই ৭০ / ১৫ / ১৫ ভাগ করা হয়, তারপর row বানানো হয়। তাই কোনো sample আর কোনো variant একের বেশি ভাগে পড়ে না।
 
-## ধাপ 3 — normal background কোথা থেকে
+এভাবে বানানোর ফলে label-গুলো সংজ্ঞা অনুযায়ীই ঠিক। সেজন্যই held-out row-এ ১০০% পাওয়াটা অবাক করার মতো কিছু নয় — এটা পড়ার কোডের পরীক্ষা, কোনো জনগোষ্ঠীর নমুনা নয়।
 
-1000 Genomes phased VCF-এ 2,548 sample ছিল এবং HBB interval-এ 71 variant site ছিল। প্রত্যেক sample-এর genotype থেকে দুইটি haplotype/allele reconstruct করা হয়। যাদের genotype-এ pipeline-এর matched known ClinVar P/LP HBB variant ছিল, তাদের normal-background pool থেকে বাদ দেওয়া হয়। 2,494 usable background পাওয়া যায়।
+## যে ৭টা ভুল হয়
 
-`Normal` মানে এখানে **no-known-P/LP-HBB proxy**; কোনো ব্যক্তির সম্পূর্ণ medical health নিশ্চিত করা হয়নি।
-
-## ধাপ 4 — তিনটি class কীভাবে তৈরি
-
-একই selected base population sample থেকে তিনটি row:
-
-| suffix | genotype | pathogenic allele dosage | label |
-|---|---:|---:|---|
-| `_N` | `0/0` | 0 | Normal proxy |
-| `_C` | `0/1` | 1 | Carrier proxy |
-| `_A` | `1/1` বা `1/2` | 2 | Affected-genotype proxy |
-
-Carrier row-তে এক allele-এ এবং Affected row-তে দুই allele-এ split-specific ClinVar P/LP variant computationally বসানো হয়। এই কারণে `synthetic_genotype=1` রাখা হয়েছে।
-
-300 base sample × 3 class = 900 row। এটি 900 independent patient নয়; base sample 300টি।
-
-## ধাপ 5 — 4-mer কীভাবে হয়
-
-`k=4` হলে সম্ভব pattern সংখ্যা:
-
-\[
-4^4 = 256
-\]
-
-কারণ DNA alphabet হলো A, C, G, T। উদাহরণ: `ACGTAC` sequence থেকে 4-mer window হলো `ACGT`, `CGTA`, `GTAC`। প্রতিটি 4-mer-এর count মোট valid window দিয়ে ভাগ করে normalized frequency করা হয়। দুই allele-এর একই k-mer frequency average করা হয়:
-
-\[
-f_{sample}(x)=\frac{f_{allele1}(x)+f_{allele2}(x)}{2}
-\]
-
-তাই `features_kmer_k4.csv`-এ 4 metadata column + 256 k-mer column = 260 column।
-
-## Mutation flag কী
-
-`MF_...` column নির্দিষ্ট pathogenic variant sample-এর কত allele-এ আছে তা দেখায়:
-
-- 0 = নেই
-- 1 = এক allele-এ
-- 2 = দুই allele-এ
-
-এটি interpretation/ablation-এর জন্য। যেহেতু P/LP dosage থেকেই label তৈরি, mutation flags primary input দিলে target leakage হতে পারে। তাই main result `features_kmer_k4.csv` থেকে report করবে।
-
-## ধাপ 6 — supervised ML কীভাবে বুঝে
-
-Training row-তে feature-এর সঙ্গে `class_label` দেওয়া আছে। Model feature pattern ও label-এর relationship শেখে। Test row-এর label prediction-এর সময় input হিসেবে দেওয়া হয় না; শেষে true label-এর সঙ্গে prediction compare করে metric বের করা হয়।
-
-Current split:
-
-- Train: 630 rows
-- Validation: 135 rows
-- Test: 135 rows
-
-একটি base sample শুধু একটি split-এ আছে এবং pathogenic variant set-ও split-এর মধ্যে overlap করে না। এতে data leakage কমে।
-
-## Result বোঝার নিয়ম
-
-শুধু accuracy বলবে না। বলবে:
-
-- macro-F1: তিন class-কে সমান গুরুত্ব দিয়ে overall balance
-- precision: একটি label prediction-এর কতগুলো ঠিক
-- recall: সত্যিকারের class-এর কতগুলো model ধরেছে
-- confusion matrix: কোন class-কে কোন class হিসেবে ভুল করেছে
-
-High score দেখলেই clinical diagnosis দাবি করা যাবে না, কারণ dataset simulated genotype proxy।
+৯০০-র মধ্যে ৭টা। প্রতিটায় একটা লম্বা insertion বা deletion আরেকটা পরিবর্তনের কয়েক অক্ষরের মধ্যে বসে আছে। দুটো পরিবর্তন একে অন্যের সঙ্গে জড়িয়ে গেলে reference আর সিকোয়েন্সের পার্থক্য একাধিকভাবে লেখা যায়, আর কোডটা যেটা বেছে নেয় সেটা সবসময় ClinVar-এর লেখাটা হয় না।
