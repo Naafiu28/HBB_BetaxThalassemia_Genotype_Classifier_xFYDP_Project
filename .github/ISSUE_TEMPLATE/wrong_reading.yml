@@ -1,0 +1,22 @@
+name: It read a sequence wrongly
+description: A change it missed, wrote in the wrong place, or failed to look up
+labels: ["wrong reading"]
+body:
+  - type: textarea
+    id: sequence
+    attributes:
+      label: The sequence, or the positions involved
+      description: Please do not paste anyone's real clinical sequence.
+    validations:
+      required: true
+  - type: input
+    id: said
+    attributes:
+      label: What it said
+      placeholder: "Carrier, c.20A>T"
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What it should have said, and how you know

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two copies of one gene: reading HBB for beta-thalassemia</title>
+<meta name="description" content="Paste the two copies of someone's HBB gene. This reads the changes, looks each one up in ClinVar, and says how many copies carry a change known to cause beta-thalassemia. It runs on your device.">
+<meta name="theme-color" content="#e6edee">
+<link rel="canonical" href="https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/">
+<meta property="og:title" content="Two copies of one gene">
+<meta property="og:description" content="Reading the HBB gene for beta-thalassemia, letter by letter.">
+<meta property="og:image" content="https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#paste">Skip to the sequence</a>
+
+<header id="top">
+  <a class="name" href="#top">HBB reader</a>
+  <nav aria-label="This page">
+    <a href="#count">What it found</a>
+    <a href="#guess">Why not machine learning</a>
+    <a href="#slide">The bug</a>
+    <a href="README_BN.html" lang="bn" hreflang="bn">বাংলা</a>
+    <a href="https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project">Code</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Everyone has two copies of this gene. The question is how many of them are broken.</h1>
+    <p class="lede">Beta-thalassemia comes from changes in <i>HBB</i>, the gene for one half of haemoglobin. One broken copy and you are a carrier, usually healthy. Two and you have the disease. So the work is to read both copies and look up what is in them.</p>
+
+    <div class="desk">
+      <div class="input">
+        <label for="paste">Paste one or two sequences, as plain letters or FASTA</label>
+        <textarea id="paste" spellcheck="false" rows="4" placeholder="ACGT…"></textarea>
+        <p class="examples">Or take one of these: <span class="buttons"></span></p>
+        <p class="rule">1,608 letters of chromosome 11, from 5,225,464 to 5,227,071 of GRCh38. Nothing you paste leaves your device.</p>
+      </div>
+
+      <output class="verdict" for="paste">
+        <p class="label"></p>
+        <p class="note"></p>
+        <ul class="hits"></ul>
+      </output>
+    </div>
+
+    <div class="ribbons"></div>
+  </section>
+
+  <section id="count" class="count">
+    <h2>What is in the gene, letter by letter</h2>
+    <p>Each block above is one copy of the gene, all 1,608 letters of it, in the order they sit on the chromosome. A letter that differs from the reference is marked. The colour is ClinVar's verdict on that exact change, not a guess about it.</p>
+    <dl class="legend"></dl>
+  </section>
+
+  <section id="guess" class="guess">
+    <div>
+      <h2>This project used to guess at it</h2>
+      <p>Version 1 counted how often each four-letter word appeared in the two copies, gave the counts to six classifiers, and picked the best one on a validation split. It reached a macro-F1 of 0.69 on the held-out rows, and the repository reported that as the result.</p>
+      <p>But a four-letter word count cannot see <em>where</em> a change is, and that is the whole question. Reading the changes and looking them up gets every held-out row right, on the same 900-row cohort, with no training at all.</p>
+      <p class="aside">Both columns are measured by <code>python -m hbb compare</code>, which re-runs the models and writes <a href="https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/blob/main/results/report.json">results/report.json</a>.</p>
+    </div>
+    <figure>
+      <figcaption>Macro-F1 on the 135 held-out rows</figcaption>
+      <div class="bars"></div>
+    </figure>
+  </section>
+
+  <section id="slide" class="slide">
+    <h2>The bug that made it look hard</h2>
+    <p>A change has to be written the same way by both sides or the lookup finds nothing. Adding a letter to a row of the same letter can be written in several places, and everyone who writes a VCF agrees to slide it as far left as it goes. Drag the handle to see the same insertion written in each place it could be.</p>
+    <div class="shifter">
+      <p class="strip" aria-hidden="true"></p>
+      <label for="shift">Where the added letter is written</label>
+      <input type="range" id="shift" min="0" max="5" value="5">
+      <p class="written"></p>
+      <p class="found"></p>
+    </div>
+    <p>Before this was fixed, a reader that takes the difference straight from the two sequences wrote the insertion at the right-hand end, ClinVar had it at the left-hand end, and the two never matched. Of the 900 rows, it got <strong>370</strong> right. With every change slid left and written the agreed way, it gets <strong>893</strong>.</p>
+  </section>
+
+  <section id="limits" class="limits">
+    <h2>What this is not</h2>
+    <ul>
+      <li><strong>It is not a diagnosis.</strong> It reports what ClinVar says about the changes in the text you give it. Beta-thalassemia is diagnosed by a doctor with a blood count, haemoglobin electrophoresis and, where needed, a sequencing report read by a clinical geneticist.</li>
+      <li><strong>The cohort is built, not collected.</strong> The 900 rows come from real 1000 Genomes background sequences with real ClinVar variants placed into them. No patient was sequenced for this project, and the rows are not a sample of any population.</li>
+      <li><strong>It only knows what ClinVar knows.</strong> <span class="counts"></span> A change with no entry is reported as having no verdict, which is not the same as harmless.</li>
+      <li><strong>Seven rows in 900 it gets wrong</strong>, all of them a long insertion or deletion sitting within a few letters of another change, where the two cannot be told apart from the sequence alone.</li>
+    </ul>
+  </section>
+
+  <section id="run" class="run">
+    <h2>Run it yourself</h2>
+    <pre><code>git clone https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project hbb
+cd hbb
+python -m hbb sample.fasta
+python -m hbb sample.fasta --all --json</code></pre>
+    <p>Python 3.11 or newer, and nothing to install. The <a href="https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project#readme">readme</a> shows how to rebuild the cohort from NCBI, ClinVar and 1000 Genomes, and how to re-run the comparison.</p>
+  </section>
+</main>
+
+<footer>
+  <p>A Final Year Design Project at United International University. The reference is GRCh38.p14 from NCBI RefSeq, the verdicts are <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a>, and the background sequences are <a href="https://www.internationalgenome.org/">1000 Genomes</a>. Typefaces: Archivo and Red Hat Mono. MIT licence.</p>
+  <p lang="bn">বাংলায় পড়তে <a href="README_BN.html" hreflang="bn">এই পাতা</a> দেখুন।</p>
+</footer>
+</body>
+</html>

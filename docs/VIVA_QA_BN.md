@@ -1,69 +1,37 @@
-# সম্ভাব্য viva প্রশ্ন ও উত্তর
+# ভাইভার প্রশ্ন-উত্তর
 
-## Biology ও data
+**প্রশ্ন: প্রজেক্টটা আসলে কী করে?**
+HBB জিনের দুই কপি পড়ে বলে কয়টায় বিটা-থ্যালাসেমিয়া ঘটায় এমন পরিবর্তন আছে। ০ হলে Normal, ১ হলে Carrier, ২ হলে Affected।
 
-**Q: HBB chromosome 11-এ কেন?**  
-A: মানুষের HBB gene autosomal chromosome 11-এর short arm, 11p15.4 region-এ অবস্থিত। Beta-thalassemia HBB mutation-এর কারণে; এটি sex-linked disease নয়।
+**প্রশ্ন: এখানে machine learning কোথায়?**
+নেই, আর সেটাই মূল ফল। আগে ছিল। আমরা মেপে দেখেছি একই cohort-এ পড়ে-দেখার পদ্ধতি ১৩৫টা held-out row-এর ১৩৫টাই ঠিক করে, আর সবচেয়ে ভালো model পায় macro-F1 ০.৭২। সংখ্যাগুলো [`results/report.json`](../results/report.json)-এ আছে আর `python -m hbb compare` দিয়ে আবার বের করা যায়।
 
-**Q: Chromosome 11 মানে 11 নম্বর pair?**  
-A: আমরা chromosome type 11 বলি। Diploid মানুষের এই type-এর দুই homologous copy থাকে—একটি মা, একটি বাবা থেকে। তাই sequence model-এ দুই allele রাখা হয়েছে।
+**প্রশ্ন: ML কেন পারল না?**
+Model পেত প্রতিটা চার-অক্ষরের শব্দ কতবার আছে সেই সংখ্যা। তাতে পরিবর্তনটা কোথায় সেই তথ্য থাকে না। `c.20A>T` একটা অক্ষর বদলায়; ১,৬০৮ অক্ষরের সিকোয়েন্সে সেটা ২৫৬টা সংখ্যার চারটাকে হাজার ভাগের এক ভাগেরও কম নাড়ায়। অথচ ওই এক অক্ষরেই রোগটা হয়।
 
-**Q: `NM_000518.5` কী? DNA project-এ mRNA কেন?**  
-A: এটি HBB RefSeq transcript accession। Coding/HGVS mutation name standard করতে ব্যবহৃত হয়। Model input genomic DNA interval `NC_000011.10` থেকে; transcript sequence input নয়।
+**প্রশ্ন: তাহলে এটা কি আর AI প্রজেক্ট থাকল?**
+প্রশ্নটার উত্তর দেওয়াই লক্ষ্য ছিল, model চালানো নয়। কোন সমস্যায় learning লাগে আর কোনটায় লাগে না, সেটা বুঝতে পারাও ফল — আর এখানে তুলনাটা মেপে দেখানো আছে।
 
-**Q: Disease dataset আর mutation dataset কি আলাদা?**  
-A: ClinVar এখানে disease-associated mutation catalogue, patient disease cohort নয়। Mutation information দিয়ে simulated carrier/affected genotype তৈরি হয়েছে। তাই তিনটি independent ready-made dataset merge করিনি; three sources-এর ভিন্ন role ছিল।
+**প্রশ্ন: সবচেয়ে কঠিন বাগটা কী ছিল?**
+Variant লেখার নিয়ম। একই অক্ষরের সারিতে একটা অক্ষর বাড়লে সেটা কয়েক জায়গায় লেখা যায়। ClinVar লেখে সবচেয়ে বাঁয়েরটা, আর দুই সিকোয়েন্সের সরাসরি পার্থক্য নিলে আসে ডানেরটা। ফলে কিছুই মিলত না — ৯০০-র মধ্যে ৩৭০। সব পরিবর্তন বাঁয়ে সরিয়ে নিয়মমতো লেখার পর হলো ৮৯৩।
 
-**Q: Normal কীভাবে চিনেছ?**  
-A: 1000 Genomes background genotype-এর মধ্যে pipeline-matched ClinVar P/LP HBB variant না থাকলে no-known-P/LP proxy ধরা হয়েছে। “Confirmed medically normal” বলা হয়নি।
+**প্রশ্ন: বাকি ৭টা কেন ভুল হয়?**
+প্রতিটায় একটা বড় insertion বা deletion আরেকটা পরিবর্তনের কয়েক অক্ষরের মধ্যে আছে। দুটো জড়িয়ে গেলে পার্থক্যটা একাধিকভাবে লেখা যায়, সব লেখাই সিকোয়েন্সটা ঠিকভাবে বোঝায়, কিন্তু সবগুলো ClinVar-এর লেখার সঙ্গে মেলে না।
 
-**Q: 900 মানে 900 patient?**  
-A: না। 300 base population sample থেকে প্রতি sample-এর Normal, Carrier ও Affected-proxy row বানিয়ে 900 constructed genotype row হয়েছে।
+**প্রশ্ন: Dataset কি আসল রোগীর?**
+না। 1000 Genomes-এর আসল background সিকোয়েন্সে ClinVar-এর আসল variant বসিয়ে বানানো। Label তাই সংজ্ঞা অনুযায়ীই ঠিক — এটা পড়ার কোডের পরীক্ষা, কোনো জনগোষ্ঠীর নমুনা নয়। এই প্রজেক্টের জন্য কারো সিকোয়েন্স করা হয়নি।
 
-**Q: Carrier আর Affected difference?**  
-A: Carrier proxy-তে pathogenic allele dosage 1; Affected-genotype proxy-তে dosage 2। Clinical severity নির্ধারণের জন্য sequence ছাড়াও phenotype/modifier data লাগতে পারে।
+**প্রশ্ন: তাহলে ১০০% পাওয়াটা কি বড় কিছু?**
+না, আর আমরা সেটা দাবিও করি না। Label যেভাবে বানানো হয়েছে, সঠিক পড়ার কোডের ১০০%-ই পাওয়ার কথা। বরং খবর হলো আগের model সেখানে ০.৬৯ পেত — মানে সহজ প্রশ্নেও সে আটকে যাচ্ছিল।
 
-## Preprocessing ও feature
+**প্রশ্ন: Leakage সামলানো হয়েছে কীভাবে?**
+Row বানানোর আগেই sample আর variant ৭০ / ১৫ / ১৫ ভাগ করা হয়। তাই কোনো sample আর কোনো variant একের বেশি ভাগে পড়ে না। `pipeline/07_inspect_dataset.py` সেটা গুনে দেখায়।
 
-**Q: k-mer কেন?**  
-A: Variable-length/text DNA-কে fixed-length numeric vector বানায় এবং local sequence pattern ধরে। এতে standard ML model ব্যবহার করা যায়।
+**প্রশ্ন: রোগী এটা দিয়ে নিজের রিপোর্ট দেখতে পারবে?**
+না, আর পেজেও সেটা লেখা আছে। এটা ClinVar-এ কী লেখা আছে তা জানায়, diagnosis দেয় না। বিটা-থ্যালাসেমিয়া ধরেন ডাক্তার — CBC, হিমোগ্লোবিন ইলেকট্রোফোরেসিস, দরকারে clinical geneticist-এর পড়া sequencing রিপোর্ট দিয়ে।
 
-**Q: k=4 হলে 256 কেন?**  
-A: প্রতিটি position-এ চারটি base-এর একটি হতে পারে, তাই `4 × 4 × 4 × 4 = 256`।
+**প্রশ্ন: সিকোয়েন্স কি কোথাও পাঠানো হয়?**
+না। পেজের পুরো কোডটা ব্রাউজারে চলে, কোনো সার্ভার নেই। ব্রাউজারের টেস্টে এমনকি দেখা হয় পেজটা নিজের ঘরের বাইরে কোনো অনুরোধ পাঠায় কি না।
 
-**Q: Raw count না frequency কেন?**  
-A: Count-কে valid window দিয়ে ভাগ করলে feature sequence length-এর প্রভাব কমিয়ে comparable হয়।
-
-**Q: দুই allele কীভাবে combine করেছ?**  
-A: allele 1 ও allele 2-এর normalized k-mer frequency আলাদাভাবে বের করে element-wise average করেছি।
-
-**Q: Mutation flag-এর use কী?**  
-A: specific variant dosage ব্যাখ্যা এবং ablation study। Primary model-এ এটি ব্যবহার করিনি, কারণ label creation-এর একই তথ্য হওয়ায় leakage risk আছে।
-
-**Q: `class_label` কেন দরকার?**  
-A: Supervised learning-এ training-এর সময় model-কে correct target দেখাতে হয়। Test prediction-এর সময় label feature হিসেবে দেওয়া হয় না; evaluation-এর জন্য রাখা হয়।
-
-## ML design
-
-**Q: Random Forest ও SVM কেন?**  
-A: Structured numeric feature-এর জন্য দুইটি standard baseline: Random Forest nonlinear tree ensemble, RBF-SVM scaled feature space-এ nonlinear boundary শেখে। Deep learning-এর আগে baseline দরকার।
-
-**Q: Split কীভাবে?**  
-A: 70% train, 15% validation, 15% test। মোট 630/135/135 row। একই base sample ও pathogenic variant set split-এর বাইরে যায় না।
-
-**Q: Random split করলেই হতো না?**  
-A: একই base sample-এর related rows বা একই inserted variant train ও test-এ গেলে model memorization করে inflated score দিতে পারে। Grouped construction এই leakage কমায়।
-
-**Q: Validation set code-এ ব্যবহার হয়নি কেন?**  
-A: এটি future hyperparameter tuning-এর জন্য reserved। Included script একটি fixed-parameter baseline; tuning করলে শুধু validation ব্যবহার করে শেষে একবার test evaluate করতে হবে।
-
-**Q: Accuracy যথেষ্ট?**  
-A: না। Balanced data হলেও macro-F1, per-class precision/recall এবং confusion matrix report করি।
-
-**Q: Clinical use করা যাবে?**  
-A: না। এটি simulated genotype method-development dataset, real phenotype-validated patient cohort নয়। External clinical validation এবং ethics-approved data ছাড়া diagnostic claim করা যাবে না।
-
-## Code ownership নিয়ে সৎ উত্তর
-
-**Q: সব code তুমি একা লিখেছ?**  
-A: “আমি AI-assisted development ব্যবহার করেছি, কিন্তু source selection, assumptions, code execution এবং outputs যাচাই করেছি। Reproducibility-এর জন্য complete scripts, manifest এবং limitations জমা দিয়েছি।” নিজের university-এর academic-integrity policy অনুযায়ী AI disclosure করবে।
+**প্রশ্ন: ClinVar-এ নেই এমন পরিবর্তন পেলে কী হয়?**
+"কোনো রায় নেই" বলা হয়, আর সেটা "ক্ষতিকর নয়" বলা নয় — পার্থক্যটা পেজে আর আউটপুটে আলাদা করে লেখা থাকে।

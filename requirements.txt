@@ -1,10 +1,8 @@
-pandas>=2.2,<3.1
-numpy>=1.26,<3
-biopython>=1.83,<2
-pysam>=0.22,<1
-scikit-learn>=1.4,<2
-matplotlib>=3.8,<4
-joblib>=1.3,<2
-pytest>=8.0,<10
-# Optional for seaborn-styled heatmaps in src/06_train_baseline.py
-seaborn>=0.13,<1
+# Reading a sequence needs nothing but Python 3.11 or newer.
+# These are only for rebuilding the cohort from NCBI, ClinVar and 1000 Genomes
+# (python -m pipeline.04_build_balanced_dataset and its neighbours), and for
+# re-running the model comparison (python -m hbb compare).
+pysam>=0.22
+pandas>=2.2
+numpy>=2
+scikit-learn>=1.5

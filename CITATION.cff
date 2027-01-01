@@ -1,22 +1,41 @@
 cff-version: 1.2.0
-message: "If you use this pipeline, dataset, or documentation in coursework or research, please cite it as below."
-title: "HBB Beta-Thalassemia Genotype Proxy Classification Pipeline (FYDP)"
-version: 1.0.0
-date-released: 2026-12-29
+title: "HBB reader: counting broken copies of the beta-globin gene"
+message: "If you use this software, please cite it, and the sources it reads."
+type: software
+repository-code: "https://github.com/Naafiu28/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project"
+url: "https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/"
 license: MIT
-repository-code: "https://github.com/Naafiu28/FYDP-Project"
-authors:
-  - name: "Nafees Shahriar"
-    alias: Naafiu28
-    affiliation: "United International University"
-keywords:
-  - bioinformatics
-  - beta-thalassemia
-  - hbb
-  - grch38
-  - clinvar
-  - 1000-genomes
-  - machine-learning
-  - k-mer
-  - scikit-learn
-  - fydp
+version: "2.0.0"
+date-released: "2027-01-02"
+keywords: [beta-thalassemia, HBB, ClinVar, variant normalisation, bioinformatics, GRCh38]
+abstract: >-
+  Reads both copies of the human HBB gene, writes every difference from the GRCh38
+  reference the way a VCF writes it, looks each one up in ClinVar, and counts how many
+  copies carry a change known to cause beta-thalassemia. Gets 135 of 135 held-out rows
+  of a built cohort right, where the four-letter-word classifiers it replaces reached a
+  macro-F1 of 0.69. Not a clinical diagnosis.
+references:
+  - type: article
+    title: "ClinVar: improving access to variant interpretations and supporting evidence"
+    authors:
+      - family-names: "Landrum"
+        given-names: "Melissa J."
+    year: 2018
+    doi: "10.1093/nar/gkx1153"
+  - type: article
+    title: "A global reference for human genetic variation"
+    authors:
+      - name: "The 1000 Genomes Project Consortium"
+    year: 2015
+    doi: "10.1038/nature15393"
+  - type: article
+    title: "Unified representation of genetic variants"
+    authors:
+      - family-names: "Tan"
+        given-names: "Adrian"
+      - family-names: "Abecasis"
+        given-names: "Gonçalo R."
+      - family-names: "Kang"
+        given-names: "Hyun Min"
+    year: 2015
+    doi: "10.1093/bioinformatics/btv112"
