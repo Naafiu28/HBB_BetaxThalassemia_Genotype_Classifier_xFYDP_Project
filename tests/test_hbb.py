@@ -207,3 +207,29 @@ def test_the_examples_on_the_page_are_rows_of_the_cohort(reference, clinvar, coh
         first, second = fasta.two_alleles(fasta.read(given[name]))
         assert call(reference, clinvar, first, second).label == label, name
     assert fasta.read(given["Just the reference"])[0][1] == reference.letters
+
+
+def test_the_readme_quotes_the_measured_numbers():
+    """Every figure in the README's table has to come from results/report.json.
+
+    The page is already checked against the report. The README was not, so a
+    number typed in by hand would quietly survive the next re-run of the study.
+    """
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    report = json.loads((root / "results" / "report.json").read_text(encoding="utf-8"))
+    readme = (root / "README.md").read_text(encoding="utf-8")
+
+    lookup_all = report["lookup"]["all_rows"]
+    lookup_test = report["lookup"]["test_rows"]
+
+    assert f"the lookup gets {lookup_all['right']} right" in readme
+    assert f"Across all {lookup_all['rows']} rows" in readme
+    assert f"the same {lookup_test['rows']} held-out rows" in readme
+    assert f"**{lookup_test['macro_f1']:.2f}**" in readme, "the lookup's macro-F1 row is out of date"
+
+    for name, scores in report["models"].items():
+        row = f"| {name} | {scores['test']['macro_f1']:.2f} |"
+        assert row in readme, f"the README no longer matches the report:\n  expected {row}"
