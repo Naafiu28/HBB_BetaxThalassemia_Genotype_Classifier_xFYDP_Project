@@ -12,5 +12,5 @@ To change the code:
 Three rules about the numbers:
 
 - Every number in the readme and on the page comes from `results/report.json`, and `tests/test_hbb.py` measures it again. If a change moves a number, re-run `python -m hbb compare` and commit the new report.
-- Never mix samples or pathogenic variants across the train, validation and test splits. `python -m pipeline.07_inspect_dataset` checks that.
+- Never mix samples or pathogenic variants across the train, validation and test splits. `python -m pipeline.06_inspect_dataset` checks that.
 - The labels are genotype proxies built from real variants, not clinical diagnoses. Say so wherever a result is reported.

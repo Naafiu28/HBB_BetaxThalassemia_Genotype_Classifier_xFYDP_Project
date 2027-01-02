@@ -78,7 +78,7 @@ python -m pipeline.02_download_and_filter_clinvar
 python -m pipeline.03_subset_1000g
 python -m pipeline.04_build_balanced_dataset
 python -m pipeline.05_extract_features
-python -m pipeline.07_inspect_dataset
+python -m pipeline.06_inspect_dataset
 ```
 
 প্রতিটা row হলো 1000 Genomes-এর দুটো আসল background সিকোয়েন্স, তাতে ClinVar-এর আসল variant বসানো। প্রতি class-এ ৩০০টা, ভাগ ৬৩০ / ১৩৫ / ১৩৫ — কোনো sample আর কোনো variant একের বেশি ভাগে পড়েনি।

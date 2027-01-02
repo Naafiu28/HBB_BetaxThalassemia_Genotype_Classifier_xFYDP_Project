@@ -4,7 +4,7 @@ Everyone has two copies of *HBB*, the gene for one half of haemoglobin. Beta-tha
 
 This reads both copies, writes every change the way a VCF writes it, and looks each one up in ClinVar.
 
-**[Open the live page](https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/)** — paste a sequence and see what is in it. Nothing you paste leaves your device.
+**[Open the live page](https://naafiu28.github.io/HBB_BetaxThalassemia_Genotype_Classifier_xFYDP_Project/)**, paste a sequence and see what is in it. Nothing you paste leaves your device.
 
 ![Two copies of the gene, all 1,608 letters of each, with one change marked in red and the verdict beside it: Carrier](docs/page.webp)
 
@@ -22,7 +22,7 @@ Normal: No change known to cause beta-thalassemia.
 
 Python 3.11 or newer, and nothing to install. `--all` also lists the harmless changes and the ones ClinVar has no verdict on; `--json` prints the lot.
 
-## This is not a guess
+## How well it does
 
 Version 1 counted how often each four-letter word appeared in the two copies, handed the counts to six classifiers, and reported a macro-F1 of 0.69 on the held-out rows. But a word count cannot see *where* a change is, and that is the whole question.
 
@@ -76,7 +76,7 @@ python -m pipeline.02_download_and_filter_clinvar
 python -m pipeline.03_subset_1000g
 python -m pipeline.04_build_balanced_dataset
 python -m pipeline.05_extract_features
-python -m pipeline.07_inspect_dataset
+python -m pipeline.06_inspect_dataset
 ```
 
 Each row is two real 1000 Genomes background sequences with real ClinVar variants placed into them, 300 of each class, split 630 / 135 / 135 with no sample and no variant in more than one split.
@@ -85,7 +85,7 @@ Each row is two real 1000 Genomes background sequences with real ClinVar variant
 
 It is not a diagnosis. It reports what ClinVar says about the changes in the text it is given. Beta-thalassemia is diagnosed by a doctor with a blood count, haemoglobin electrophoresis and, where needed, a sequencing report read by a clinical geneticist. The cohort is built, not collected: no patient was sequenced for this project.
 
-It only knows what ClinVar knows — 271 changes in this gene that cause beta-thalassemia and 835 it calls harmless, of the entries that match this reference. A change with no entry is reported as having no verdict, which is not the same as harmless.
+It only knows what ClinVar knows. Of the entries that match this reference, that is 271 changes that cause beta-thalassemia and 835 it calls harmless. A change with no entry is reported as having no verdict, which is not the same as harmless.
 
 ## Team
 

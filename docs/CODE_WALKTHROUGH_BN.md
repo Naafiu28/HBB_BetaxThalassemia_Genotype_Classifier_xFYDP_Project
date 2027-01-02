@@ -28,7 +28,7 @@
 | `03_subset_1000g.py` | 1000 Genomes-এর chr11 VCF থেকে HBB অংশটুকু কাটে |
 | `04_build_balanced_dataset.py` | ৩০০টা করে Normal / Carrier / Affected row বানায় |
 | `05_extract_features.py` | 4-mer আর allele-pair feature ফাইল লেখে (তুলনার জন্য) |
-| `07_inspect_dataset.py` | গুনতি আর leakage মিলিয়ে দেখে |
+| `06_inspect_dataset.py` | গুনতি আর leakage মিলিয়ে দেখে |
 
 এই স্ক্রিপ্টগুলো চালাতে `pip install -r requirements.txt` লাগে। শুধু সিকোয়েন্স পড়তে কিছুই লাগে না।
 
